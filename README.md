@@ -18,22 +18,15 @@ them were settled without a single model call, and 165 reached the final judge.
 
 ```mermaid
 flowchart TD
-    A[Search listing on Profesia.sk] --> B{Seen before?}
-    B -- yes --> X[Skip]
-    B -- no --> C{Title and pay pass the filter?}
-    C -- no --> R[Listed as filtered out]
-    C -- yes --> D{Repost of a scored job?}
-    D -- yes --> V[Keeps the earlier verdict]
-    D -- no --> E[Load the posting, extract its data<br/>gemini-3.1-flash-lite]
-    E --> F[Rough score against a profile summary<br/>gemini-3.5-flash-lite]
-    F --> G{Score 40+ and in the top 12?}
-    G -- yes --> H[Final judgement against a full resume<br/>gemini-3.5-flash]
-    G -- no --> O[Daily report, EN and RU]
-    H --> O
-    V --> O
-    R --> O
-    O --> T[Telegram]
-    O --> J[job-apply-tracker]
+    A[Search listing on Profesia.sk] --> B[Skip offers seen before,<br/>filter by title and pay]
+    B --> C[Read the posting, extract its data<br/>gemini-3.1-flash-lite]
+    C --> D[Rough score against a profile summary<br/>gemini-3.5-flash-lite]
+    D -- 40+ and in the top 12 --> E[Final judgement against a full resume<br/>gemini-3.5-flash]
+    E --> F[Daily report, EN and RU]
+    B -- filtered out, or a repost<br/>with its earlier verdict --> F
+    D -- the rest --> F
+    F --> G[Telegram]
+    F --> H[job-apply-tracker]
 ```
 
 A report entry looks like this (the vacancy is invented):
